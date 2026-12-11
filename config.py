@@ -1,0 +1,33 @@
+
+"""
+config.py 
+Configurations for the particel filter simulation.
+To run different expeiments, change the values here and re-run.
+
+@Author: Shravani Joshi
+"""
+
+#width and height in meters
+WIDTH = 50.0
+HEIGHT = 50.0
+
+#gravit in m/s^2
+GRAVITY = 9.81
+
+# bouncing factor
+BOUNCING_FACTOR = 0.8  
+
+#velocity threshold in m/s
+VELOCITY_THRESHOLD = 0.5
+
+#small timestep in seconds
+DT = 0.01
+
+#total simulation time in seconds
+TOTAL_TIME = 20.0
+
+#number of balls
+NUM_BALLS = 1
+
+#seed
+SEED = 42
