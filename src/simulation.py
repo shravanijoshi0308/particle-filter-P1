@@ -68,15 +68,4 @@ def simulate(balls, dt, total_time, g, W, H, e, v_min):
 
 
 if __name__ == "__main__":
-    ball = make_ball(10, 0, 20, 45)
-    print(step_ball(ball, 0.01, 9.81, 50, 50, 0.8, 0.5))
-    falling = np.array([10, 0.05, 0, -10])
-    print(step_ball(falling, 0.01, 9.81, 50, 50, 0.8, 0.5))
-    slow = np.array([10, 0.001, 3, -0.3])
-    print(step_ball(slow, 0.01, 9.81, 50, 50, 0.8, 0.5))
-    resting = np.array([10, 0, 0, 0])
-    print(step_ball(resting, 0.01, 9.81, 50, 50, 0.8, 0.5))
-    balls = np.array([make_ball(10, 0, 20, 45), make_ball(40, 5, 15, 120)])
-    film = simulate(balls, 0.01, 40, 9.81, 50, 50, 0.8, 0.5)
-    print(film.shape)
-    print(film[-1])
+    ...
