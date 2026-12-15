@@ -41,3 +41,10 @@ OBS_INTERVAL = 0.5
 BLACKOUT_START = 3.0
 #how long it stays off (s)
 BLACKOUT_DURATION  = 2.0
+
+# particle filter settings
+
+#no.of particles 
+N_PARTICLES  = 2000
+#speed limit for starting guess
+V_MAX_INIT   =  25.0
