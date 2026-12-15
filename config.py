@@ -31,3 +31,13 @@ NUM_BALLS = 1
 
 #seed
 SEED = 42
+
+# sensor settings
+#camera noise size (m)
+SIGMA = 3.0
+# time between two readings (s)
+OBS_INTERVAL = 0.5
+#when the camera fails (s)
+BLACKOUT_START = 3.0
+#how long it stays off (s)
+BLACKOUT_DURATION  = 2.0
