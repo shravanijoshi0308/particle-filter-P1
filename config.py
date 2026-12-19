@@ -46,5 +46,12 @@ BLACKOUT_DURATION  = 2.0
 
 #no.of particles 
 N_PARTICLES  = 2000
+
 #speed limit for starting guess
 V_MAX_INIT   =  25.0
+
+# small random nudge added to every particle's position each step (m)
+PROCESS_NOISE_POS = 0.05
+
+# small random nudge added to every particle's velocity each step (m/s)
+PROCESS_NOISE_VEL = 0.2
