@@ -24,10 +24,4 @@ def systematic_resample(weights, rng):
     return idx
 
 if __name__ == "__main__":
-    w = np.array([1/3, 1/3, 1/3])
-    s = np.array([-1.0, -3.0, -2.0])
-    rng = np.random.default_rng(42)
-    print(systematic_resample(np.array([0.5, 0.3, 0.2, 0.0]), rng))
-    print(update_weights(w, s))
-    print(effective_sample_size(np.array([0.25, 0.25, 0.25, 0.25])))
-    print(effective_sample_size(np.array([1.0, 0.0, 0.0, 0.0])))
+   ...
