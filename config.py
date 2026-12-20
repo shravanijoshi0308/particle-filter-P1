@@ -55,3 +55,9 @@ PROCESS_NOISE_POS = 0.05
 
 # small random nudge added to every particle's velocity each step (m/s)
 PROCESS_NOISE_VEL = 0.2
+
+# the filter makes one step every this many simulation frames (5 x 0.01 s = 0.05 s)
+FILTER_EVERY = 5
+
+# resample when fewer than this share of particles really count (0.5 = half)
+RESAMPLE_THRESHOLD = 0.5
