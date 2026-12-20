@@ -41,5 +41,52 @@ def systematic_resample(weights, rng):
     idx = np.minimum(idx, n - 1)
     return idx
 
+def run_filter(observations, cfg, rng):
+    
+    # start: random guesses spread over the whole box, all equally trusted
+    particles = init_particles(cfg.N_PARTICLES, cfg.NUM_BALLS, cfg.WIDTH,
+                               cfg.HEIGHT, cfg.V_MAX_INIT, rng)
+    weights = np.ones(cfg.N_PARTICLES) / cfg.N_PARTICLES
+
+    frames, all_particles, all_weights, had_obs = [], [], [], []
+
+    # the filter makes one step every FILTER_EVERY simulation frames
+    for i in range(0, len(observations), cfg.FILTER_EVERY):
+
+        # 1. predict: move the particles, in the same small steps as the real balls
+        if i > 0:
+            for _ in range(cfg.FILTER_EVERY):
+                particles = move_particles(particles, cfg.DT, cfg.GRAVITY,
+                                           cfg.WIDTH, cfg.HEIGHT,
+                                           cfg.BOUNCING_FACTOR,
+                                           cfg.VELOCITY_THRESHOLD,
+                                           cfg.PROCESS_NOISE_POS,
+                                           cfg.PROCESS_NOISE_VEL, rng)
+
+        # 2. update: only if the camera gave a reading at this frame
+        z = observations[i]
+        if z is not None:
+            log_score = log_likelihood(particles, z, cfg.SIGMA)
+            weights = update_weights(weights, log_score)
+
+            # 3. resample: only if too few particles really count
+            if effective_sample_size(weights) < cfg.RESAMPLE_THRESHOLD * cfg.N_PARTICLES:
+                idx = systematic_resample(weights, rng)
+                particles = particles[idx]
+                weights = np.ones(cfg.N_PARTICLES) / cfg.N_PARTICLES
+
+        # save this step for the estimation and the pictures
+        frames.append(i)
+        all_particles.append(particles.astype(np.float32))
+        all_weights.append(weights.copy())
+        had_obs.append(z is not None)
+
+    return {
+        "frames": np.array(frames),
+        "particles": np.array(all_particles),
+        "weights": np.array(all_weights),
+        "had_obs": np.array(had_obs),
+    }
+
 if __name__ == "__main__":
    ...
