@@ -1,3 +1,18 @@
+"""observation_model.py
+
+This file observe and scores every particle against one camera reading. The dots come in
+random order, so we try every pairing of balls and dots (n!) and average the scores. Done in logs so small numbers do not become 0.
+    
+    particles: all guesses, shape (N, n, 4)
+    reading:   one camera reading, shape (n, 2)
+    sigma:     camera noise in m
+    pair_log:  log score of every (ball, dot) pair, shape (N, n, n)
+    balls:     ball numbers 0..n-1
+    perm:      one way of pairing balls with dots
+    perm_log:  log score of each particle for each pairing
+
+@Author: Shravani Joshi
+"""
 import numpy as np
 from itertools import permutations
 
