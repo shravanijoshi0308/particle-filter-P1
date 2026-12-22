@@ -2,13 +2,13 @@ import numpy as np
 from itertools import permutations
 
 
-def log_likelihood(particles, z, sigma):
+def log_likelihood(particles, reading, sigma):
     
     n_balls = particles.shape[1]
 
     # guessed positions and camera dots, with extra axes so every ball meets every dot
     guess = particles[:, :, None, :2]
-    dots = z[None, None, :, :]
+    dots = reading[None, None, :, :]
 
     # squared distance from each guessed ball to each dot
     sq_dist = ((guess - dots) ** 2).sum(axis=-1)
