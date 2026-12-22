@@ -61,3 +61,7 @@ FILTER_EVERY = 5
 
 # resample when fewer than this share of particles really count (0.5 = half)
 RESAMPLE_THRESHOLD = 0.5
+
+# small random spread of the copied particles after resampling (m and m/s)
+SPREAD_POS = 0.5
+SPREAD_VEL = 1.0
