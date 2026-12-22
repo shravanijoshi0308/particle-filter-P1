@@ -51,11 +51,17 @@ def systematic_resample(weights, rng):
 
 def spread_copies(particles, cfg, rng):
     particles = particles.copy()
-    particles[:, :, :2] += rng.normal(0, cfg.SPREAD_POS, size=particles[:, :, :2].shape)
-    particles[:, :, 2:] += rng.normal(0, cfg.SPREAD_VEL, size=particles[:, :, 2:].shape)
+    # balls lying still on the floor are not spread, so they stay at rest
+    resting = (particles[:, :, 1] == 0) & (particles[:, :, 2] == 0) & (particles[:, :, 3] == 0)
+    moving = ~resting
+    position_spread = rng.normal(0, cfg.SPREAD_POS, size=particles[:, :, :2].shape)
+    velocity_spread = rng.normal(0, cfg.SPREAD_VEL, size=particles[:, :, 2:].shape)
+    particles[moving, :2] += position_spread[moving]
+    particles[moving, 2:] += velocity_spread[moving]
     particles[:, :, 0] = np.clip(particles[:, :, 0], 0, cfg.WIDTH)
     particles[:, :, 1] = np.clip(particles[:, :, 1], 0, cfg.HEIGHT)
     return particles
+
 
 def run_filter(observations, cfg, rng):
 
