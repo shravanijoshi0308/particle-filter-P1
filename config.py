@@ -27,7 +27,7 @@ DT = 0.01
 TOTAL_TIME = 20.0
 
 #number of balls
-NUM_BALLS = 1
+NUM_BALLS = 2
 
 #seed
 SEED = 42
@@ -38,7 +38,7 @@ SIGMA = 3.0
 # time between two readings (s)
 OBS_INTERVAL = 0.5
 #when the camera fails (s)
-BLACKOUT_START = 3.0
+BLACKOUT_START = 8.0
 #how long it stays off (s)
 BLACKOUT_DURATION  = 2.0
 
