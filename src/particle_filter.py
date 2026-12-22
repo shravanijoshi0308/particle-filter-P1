@@ -1,16 +1,15 @@
 """particle_filter.py
+
 This file is the brain of the particle filter.
-At every filter step it moves all particles (predict), scores them
-against the camera reading if there is one (update), and replaces
+At every filter step it moves all particles (predict), scores them against the camera reading if there is one (update), and replaces
 bad guesses with copies of good ones when needed (resample).
 
     weights: how much we trust each particle, they add up to 1
     log_score: score of each particle from the observation model
     ess: effective sample size, how many particles really count
     idx: which particles get copied when resampling
-    observations: list with one entry per simulation frame,
-                          a camera reading (n, 2) or None
-    cfg: the config module with all settings
+    observations: list with one entry per simulation frame,a camera reading (n, 2) or None
+    config: the config module with all settings
     rng: random number generator
     frames:    simulation frame number of the step
     particles: all particles, shape (steps, N, n, 4)
@@ -49,26 +48,26 @@ def systematic_resample(weights, rng):
     idx = np.minimum(idx, n - 1)
     return idx
 
-def spread_copies(particles, cfg, rng):
+def spread_copies(particles, config, rng):
     particles = particles.copy()
     # balls lying still on the floor are not spread, so they stay at rest
     resting = (particles[:, :, 1] == 0) & (particles[:, :, 2] == 0) & (particles[:, :, 3] == 0)
     moving = ~resting
-    position_spread = rng.normal(0, cfg.SPREAD_POS, size=particles[:, :, :2].shape)
-    velocity_spread = rng.normal(0, cfg.SPREAD_VEL, size=particles[:, :, 2:].shape)
+    position_spread = rng.normal(0, config.SPREAD_POS, size=particles[:, :, :2].shape)
+    velocity_spread = rng.normal(0, config.SPREAD_VEL, size=particles[:, :, 2:].shape)
     particles[moving, :2] += position_spread[moving]
     particles[moving, 2:] += velocity_spread[moving]
-    particles[:, :, 0] = np.clip(particles[:, :, 0], 0, cfg.WIDTH)
-    particles[:, :, 1] = np.clip(particles[:, :, 1], 0, cfg.HEIGHT)
+    particles[:, :, 0] = np.clip(particles[:, :, 0], 0, config.WIDTH)
+    particles[:, :, 1] = np.clip(particles[:, :, 1], 0, config.HEIGHT)
     return particles
 
 
-def run_filter(observations, cfg, rng):
+def run_filter(observations, config, rng):
 
     # start: random guesses spread over the whole box, all equally trusted
-    particles = init_particles(cfg.N_PARTICLES, cfg.NUM_BALLS, cfg.WIDTH,
-                               cfg.HEIGHT, cfg.V_MAX_INIT, rng)
-    weights = np.ones(cfg.N_PARTICLES) / cfg.N_PARTICLES
+    particles = init_particles(config.N_PARTICLES, config.NUM_BALLS, config.WIDTH,
+                               config.HEIGHT, config.V_MAX_INIT, rng)
+    weights = np.ones(config.N_PARTICLES) / config.N_PARTICLES
 
     frames, all_particles, all_weights, had_obs = [], [], [], []
 
@@ -77,31 +76,31 @@ def run_filter(observations, cfg, rng):
 
         # 1. predict: move the particles one small time step, like the real balls
         if i > 0:
-            particles = move_particles(particles, cfg.DT, cfg.GRAVITY,
-                                       cfg.WIDTH, cfg.HEIGHT,
-                                       cfg.BOUNCING_FACTOR,
-                                       cfg.VELOCITY_THRESHOLD,
-                                       cfg.PROCESS_NOISE_POS,
-                                       cfg.PROCESS_NOISE_VEL, rng)
+            particles = move_particles(particles, config.DT, config.GRAVITY,
+                                       config.WIDTH, config.HEIGHT,
+                                       config.BOUNCING_FACTOR,
+                                       config.VELOCITY_THRESHOLD,
+                                       config.PROCESS_NOISE_POS,
+                                       config.PROCESS_NOISE_VEL, rng)
 
         # 2. update: at every frame where the camera gave a reading
         #    (so no reading is missed, whatever OBS_INTERVAL is)
         z = observations[i]
         if z is not None:
-            log_score = log_likelihood(particles, z, cfg.SIGMA)
+            log_score = log_likelihood(particles, z, config.SIGMA)
             weights = update_weights(weights, log_score)
 
             # 3. resample: only if too few particles really count
-            if effective_sample_size(weights) < cfg.RESAMPLE_THRESHOLD * cfg.N_PARTICLES:
+            if effective_sample_size(weights) < config.RESAMPLE_THRESHOLD * config.N_PARTICLES:
                 idx = systematic_resample(weights, rng)
                 particles = particles[idx]
-                weights = np.ones(cfg.N_PARTICLES) / cfg.N_PARTICLES
+                weights = np.ones(config.N_PARTICLES) / config.N_PARTICLES
 
                 # spread the copies a little, so they are not all identical
-                particles = spread_copies(particles, cfg, rng)
+                particles = spread_copies(particles, config, rng)
 
         # save a filter step every FILTER_EVERY frames and at every reading
-        if i % cfg.FILTER_EVERY == 0 or z is not None:
+        if i % config.FILTER_EVERY == 0 or z is not None:
             frames.append(i)
             all_particles.append(particles.astype(np.float32))
             all_weights.append(weights.copy())

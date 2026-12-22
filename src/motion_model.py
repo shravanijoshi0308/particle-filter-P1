@@ -1,3 +1,26 @@
+"""motion_model.py
+
+This file moves every particle one small time step. It uses the same physics as the real balls: gravity, bounces off the 4 walls with
+bouncing factor e, and resting on the floor when the bounce is slower than v_min. Then a small random nudge is added, so the particles do
+not all become copies of each other. Resting balls get no nudge.
+
+    particles:    all guesses, shape (N, n, 4) = [x, y, vx, vy]
+    dt:           time step in s
+    g:            gravity in m/s^2
+    W, H:         width and height of the box in m
+    e:            bouncing factor (speed kept after a bounce)
+    v_min:        below this bounce speed the ball stops
+    pos_noise:    size of the random nudge on position
+    vel_noise:    size of the random nudge on velocity
+    rng:          random number generator
+    resting:      balls already lying still on the floor
+    hit_left, hit_right, hit_floor, hit_ceiling:  balls that hit a wall
+    stop:         balls that bounce too slowly and come to rest
+    moving:       balls that get the random nudge
+    returns:      the moved particles, same shape as particles
+
+@Author: Shravani Joshi
+"""
 import numpy as np 
 
 def move_particles(particles, dt, g, W,H, e, v_min,pos_noise, vel_noise, rng):

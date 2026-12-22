@@ -20,7 +20,7 @@ from matplotlib.widgets import Slider
 from matplotlib.lines import Line2D
 
 
-def show_animation(film, observations, result, estimates, cfg):
+def show_animation(film, observations, result, estimates, config):
     """
     Opens a window with the animation of the particle filter.
 
@@ -29,7 +29,7 @@ def show_animation(film, observations, result, estimates, cfg):
         observations: camera readings, one per frame (array or None)
         result: output of run_filter (frames, particles, weights, had_obs)
         estimates: estimated balls at every filter step, shape (steps, n, 4)
-        cfg: the config module
+        config: the config module
     """
     frames = result["frames"]
     number_of_steps = len(frames)
@@ -39,12 +39,12 @@ def show_animation(film, observations, result, estimates, cfg):
     plt.subplots_adjust(bottom=0.17, top=0.9)
 
     # the box: light background, dark walls, brown floor
-    ax.set_xlim(-1, cfg.WIDTH + 1)
-    ax.set_ylim(-1.5, cfg.HEIGHT + 1)
+    ax.set_xlim(-1, config.WIDTH + 1)
+    ax.set_ylim(-1.5, config.HEIGHT + 1)
     ax.set_aspect("equal")
     ax.set_facecolor("#f4f7fb")
-    ax.plot([0, cfg.WIDTH, cfg.WIDTH, 0, 0], [0, 0, cfg.HEIGHT, cfg.HEIGHT, 0], color="#333333", lw=2)
-    ax.fill_between([0, cfg.WIDTH], -1.5, 0, color="#b08968")
+    ax.plot([0, config.WIDTH, config.WIDTH, 0, 0], [0, 0, config.HEIGHT, config.HEIGHT, 0], color="#333333", lw=2)
+    ax.fill_between([0, config.WIDTH], -1.5, 0, color="#b08968")
     ax.set_xlabel("x (m)")
     ax.set_ylabel("y (m)")
 
@@ -79,7 +79,7 @@ def show_animation(film, observations, result, estimates, cfg):
     def draw_step(step):
         step = int(step)
         frame = frames[step]
-        time = frame * cfg.DT
+        time = frame * config.DT
 
         # particles: every ball guess of every particle
         particles = result["particles"][step]
@@ -89,7 +89,7 @@ def show_animation(film, observations, result, estimates, cfg):
         positions = film[frame][:, :2]
         real_balls.set_offsets(positions)
         ball_shine.set_offsets(positions + np.array([-0.35, 0.35]))
-        start = max(0, frame - int(1.0 / cfg.DT))
+        start = max(0, frame - int(1.0 / config.DT))
         for ball in range(number_of_balls):
             ball_trails[ball].set_data(film[start:frame + 1, ball, 0], film[start:frame + 1, ball, 1])
 
@@ -107,7 +107,7 @@ def show_animation(film, observations, result, estimates, cfg):
         velocity_arrows.set_UVC(estimate[:, 2], estimate[:, 3])
 
         # title: time and whether the camera is working
-        in_blackout = cfg.BLACKOUT_START <= time < cfg.BLACKOUT_START + cfg.BLACKOUT_DURATION
+        in_blackout = config.BLACKOUT_START <= time < config.BLACKOUT_START + config.BLACKOUT_DURATION
         if in_blackout:
             status, colour = "CAMERA OFF - filter only predicts", "#d62828"
         elif reading is not None:

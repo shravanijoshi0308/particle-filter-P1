@@ -1,4 +1,5 @@
 """initialization.py
+
 This makes the initial guess of the particle filter.
     n_particles: number of particles
     n_balls: number of balls n

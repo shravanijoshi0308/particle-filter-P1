@@ -1,19 +1,20 @@
 """
 Simulation.py
+
 This is the real world simulation of the particle filter.
- x: start position, left to right (m)
- y: start position, bottom to top (m)
- vx: velocity of ball in x direction
- vy: velocity of ball in y direction
- angle_deg: throwing angle of ball in degrees, converted to radians
- new_x: new position of ball in x direction after time step
- new_y: new position of ball in y direction after time step
- new_vy: new velocity of ball in y direction after time step
- dt: small time step in seconds
- g: gravity in m/s^2
- W: from config.py, width of the simulation in meters
- H: from config.py, height of the simulation in meters
- e: from config.py, bouncing factor of the ball
+        x: start position, left to right (m)
+        y: start position, bottom to top (m)
+        vx: velocity of ball in x direction
+        vy: velocity of ball in y direction
+        angle_deg: throwing angle of ball in degrees, converted to radians
+        new_x: new position of ball in x direction after time step
+        new_y: new position of ball in y direction after time step
+        new_vy: new velocity of ball in y direction after time step
+        dt: small time step in seconds
+        g: gravity in m/s^2
+        W: from config.py, width of the simulation in meters
+        H: from config.py, height of the simulation in meters
+        e: from config.py, bouncing factor of the ball
 
  @Author: Shravani Joshi"""
 
