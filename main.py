@@ -1,9 +1,11 @@
 """main.py
-Runs the whole particle filter: simulate the real balls, make the camera
-readings, run the filter, find the ball estimates and show the animation.
-All settings are in config.py.
+    
+    Runs the whole particle filter: simulate the real balls, make the camera
+    readings, run the filter, find the n ball estimates, shows the animation and resulting graphs.
 
-Run with:  python main.py
+    All settings are in config.py.
+
+    Run with:  python main.py
 
  @Author: Shravani Joshi
 """
@@ -16,6 +18,7 @@ from src.sensor import make_observations
 from src.particle_filter import run_filter
 from src.estimation import estimate_balls
 from src.visualize import show_animation
+from src.plots import make_plots
 
 
 def main():
@@ -50,10 +53,12 @@ def main():
                                             previous_estimates)
         estimates.append(previous_estimates)
     estimates = np.array(estimates)
+  
+    # 6. result graphs (saved in the folder outputs, shown together with the animation)
+    make_plots(film, observations, result, estimates, cfg)
 
-    # 6. show the animation
+    # 7. show the animation
     show_animation(film, observations, result, estimates, cfg)
-
 
 if __name__ == "__main__":
     main()
