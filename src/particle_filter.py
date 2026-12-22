@@ -8,6 +8,14 @@ bad guesses with copies of good ones when needed (resample).
     log_score: score of each particle from the observation model
     ess: effective sample size, how many particles really count
     idx: which particles get copied when resampling
+    observations: list with one entry per simulation frame,
+                          a camera reading (n, 2) or None
+    cfg: the config module with all settings
+    rng: random number generator
+    frames:    simulation frame number of the step
+    particles: all particles, shape (steps, N, n, 4)
+    all_weights: weights saved at every step, shape (steps, N)
+    had_obs:   True if a camera reading was used at this step
 
  @Author: Shravani Joshi
 """
@@ -26,8 +34,8 @@ def update_weights(weights, log_score):
     return new_weight
 
 def effective_sample_size(weights):
-    ESS = 1 / sum(weights ** 2).sum()
-    return ESS
+    ess = 1 / (weights ** 2).sum()
+    return ess
 
 def systematic_resample(weights, rng):
     n = len(weights)
@@ -41,8 +49,16 @@ def systematic_resample(weights, rng):
     idx = np.minimum(idx, n - 1)
     return idx
 
+def spread_copies(particles, cfg, rng):
+    particles = particles.copy()
+    particles[:, :, :2] += rng.normal(0, cfg.SPREAD_POS, size=particles[:, :, :2].shape)
+    particles[:, :, 2:] += rng.normal(0, cfg.SPREAD_VEL, size=particles[:, :, 2:].shape)
+    particles[:, :, 0] = np.clip(particles[:, :, 0], 0, cfg.WIDTH)
+    particles[:, :, 1] = np.clip(particles[:, :, 1], 0, cfg.HEIGHT)
+    return particles
+
 def run_filter(observations, cfg, rng):
-    
+
     # start: random guesses spread over the whole box, all equally trusted
     particles = init_particles(cfg.N_PARTICLES, cfg.NUM_BALLS, cfg.WIDTH,
                                cfg.HEIGHT, cfg.V_MAX_INIT, rng)
@@ -50,20 +66,20 @@ def run_filter(observations, cfg, rng):
 
     frames, all_particles, all_weights, had_obs = [], [], [], []
 
-    # the filter makes one step every FILTER_EVERY simulation frames
-    for i in range(0, len(observations), cfg.FILTER_EVERY):
+    # go through the simulation frame by frame
+    for i in range(len(observations)):
 
-        # 1. predict: move the particles, in the same small steps as the real balls
+        # 1. predict: move the particles one small time step, like the real balls
         if i > 0:
-            for _ in range(cfg.FILTER_EVERY):
-                particles = move_particles(particles, cfg.DT, cfg.GRAVITY,
-                                           cfg.WIDTH, cfg.HEIGHT,
-                                           cfg.BOUNCING_FACTOR,
-                                           cfg.VELOCITY_THRESHOLD,
-                                           cfg.PROCESS_NOISE_POS,
-                                           cfg.PROCESS_NOISE_VEL, rng)
+            particles = move_particles(particles, cfg.DT, cfg.GRAVITY,
+                                       cfg.WIDTH, cfg.HEIGHT,
+                                       cfg.BOUNCING_FACTOR,
+                                       cfg.VELOCITY_THRESHOLD,
+                                       cfg.PROCESS_NOISE_POS,
+                                       cfg.PROCESS_NOISE_VEL, rng)
 
-        # 2. update: only if the camera gave a reading at this frame
+        # 2. update: at every frame where the camera gave a reading
+        #    (so no reading is missed, whatever OBS_INTERVAL is)
         z = observations[i]
         if z is not None:
             log_score = log_likelihood(particles, z, cfg.SIGMA)
@@ -75,11 +91,15 @@ def run_filter(observations, cfg, rng):
                 particles = particles[idx]
                 weights = np.ones(cfg.N_PARTICLES) / cfg.N_PARTICLES
 
-        # save this step for the estimation and the pictures
-        frames.append(i)
-        all_particles.append(particles.astype(np.float32))
-        all_weights.append(weights.copy())
-        had_obs.append(z is not None)
+                # spread the copies a little, so they are not all identical
+                particles = spread_copies(particles, cfg, rng)
+
+        # save a filter step every FILTER_EVERY frames and at every reading
+        if i % cfg.FILTER_EVERY == 0 or z is not None:
+            frames.append(i)
+            all_particles.append(particles.astype(np.float32))
+            all_weights.append(weights.copy())
+            had_obs.append(z is not None)
 
     return {
         "frames": np.array(frames),
@@ -87,6 +107,7 @@ def run_filter(observations, cfg, rng):
         "weights": np.array(all_weights),
         "had_obs": np.array(had_obs),
     }
+
 
 if __name__ == "__main__":
    ...

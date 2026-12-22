@@ -45,9 +45,14 @@ def move_particles(particles, dt, g, W,H, e, v_min,pos_noise, vel_noise, rng):
     # put the 4 values back together
     new_particles = np.stack([new_x, new_y, vx, new_vy], axis=-1)
 
-    # small random nudge: positions and velocities
-    new_particles[:, :, :2] += rng.normal(0, pos_noise, size=new_particles[:, :, :2].shape)
-    new_particles[:, :, 2:] += rng.normal(0, vel_noise, size=new_particles[:, :, 2:].shape)
+    # small random nudge, but not for balls lying still on the floor
+    # (a resting ball should stay where it is)
+    still_resting = (new_y == 0) & (vx == 0) & (new_vy == 0)
+    moving = ~still_resting
+    pos_nudge = rng.normal(0, pos_noise, size=new_particles[:, :, :2].shape)
+    vel_nudge = rng.normal(0, vel_noise, size=new_particles[:, :, 2:].shape)
+    new_particles[moving, :2] += pos_nudge[moving]
+    new_particles[moving, 2:] += vel_nudge[moving]
 
     # keep every guess inside the box
     new_particles[:, :, 0] = np.clip(new_particles[:, :, 0], 0, W)
