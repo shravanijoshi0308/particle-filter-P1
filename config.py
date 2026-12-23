@@ -31,6 +31,9 @@ NUM_BALLS = 2
 #seed
 SEED = 42
 
+#True: all balls start almost the same (similar launches), False: random launches
+SIMILAR_LAUNCH = False
+
 # sensor settings
 #camera noise size (m)
 SIGMA = 3.0
