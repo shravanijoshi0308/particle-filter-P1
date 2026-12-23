@@ -70,6 +70,7 @@ All parameters (number of balls, camera noise, blackout start and length,
 number of particles, ...) are in **`config.py`**. Change a value there and
 run `python main.py` again.
 Set FILTER_EVERY = 1 to see the particles at every simulation frame
+Set `SIMILAR_LAUNCH = True` to launch all balls almost the same way.
 
 ## How the filter works
 

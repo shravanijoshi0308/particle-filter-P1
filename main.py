@@ -24,15 +24,23 @@ from src.plots import make_plots
 def main():
     rng = np.random.default_rng(config.SEED)
 
-    # 1. the real balls: random launch position, speed and angle inside the box
+    #    SIMILAR_LAUNCH = False: every ball gets a random launch inside the box
+    #    SIMILAR_LAUNCH = True:  ball 1 is random, the others copy it with small
     balls = []
-    for _ in range(config.NUM_BALLS):
-        x = rng.uniform(0, config.WIDTH)
-        y = rng.uniform(0, config.HEIGHT / 2)
-        speed = rng.uniform(10, 20)
-        angle = rng.uniform(0, 180)
+    for i in range(config.NUM_BALLS):
+        if config.SIMILAR_LAUNCH and i > 0:
+            x = np.clip(first[0] + rng.uniform(-1, 1), 0, config.WIDTH)
+            y = np.clip(first[1] + rng.uniform(-1, 1), 0, config.HEIGHT)
+            speed = first[2] + rng.uniform(-1, 1)
+            angle = first[3] + rng.uniform(-5, 5)
+        else:
+            x = rng.uniform(0, config.WIDTH)
+            y = rng.uniform(0, config.HEIGHT / 2)
+            speed = rng.uniform(10, 20)
+            angle = rng.uniform(0, 180)
+        if i == 0:
+            first = (x, y, speed, angle)
         balls.append(make_ball(x, y, speed, angle))
-    balls = np.array(balls)
 
     # 2. simulate the real balls over time
     film = simulate(balls, config.DT, config.TOTAL_TIME, config.GRAVITY, config.WIDTH, config.HEIGHT,
