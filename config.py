@@ -1,7 +1,7 @@
 """
 config.py 
-Configurations for the particel filter simulation.
-To run different expeiments, change the values here and re-run.
+Configurations for the particle filter simulation.
+To run different experiments, change the values here and re-run.
 
 @Author: Shravani Joshi
 """
@@ -10,7 +10,7 @@ To run different expeiments, change the values here and re-run.
 WIDTH = 50.0
 HEIGHT = 50.0
 
-#gravit in m/s^2
+#gravity in m/s^2
 GRAVITY = 9.81
 
 # bouncing factor

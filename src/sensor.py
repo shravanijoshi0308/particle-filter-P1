@@ -1,5 +1,6 @@
-"""sensory.py
-This file is bad camera file that watchs the balls. 
+"""
+sensory.py
+This file is the bad camera that watches the balls.. 
         positions_of_x_y: positions of x and y of the balls. 
         random_noise: random noise with standard deviation sigma
         noisy: positions with noise added
