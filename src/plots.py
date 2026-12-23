@@ -14,7 +14,7 @@ The blackout is shaded grey in the time graphs (2, 3 and 4).
     estimates: estimated balls at every filter step, shape (steps, n, 4)
     true_states: true balls at the same steps, shape (steps, n, 4)
     film: true states of all balls, shape (frames, n, 4)
-    observations: camera readings, one per frame (array or None)
+    observations: camera readings, one per frame (array or None) 
 
 The pictures are saved in the folder "outputs" and open together with
 the animation.
@@ -107,7 +107,8 @@ def make_plots(film, observations, result, estimates, config, folder="outputs"):
     shade_blackout(ax, config)
     for ball in range(number_of_balls):
         ax.plot(times, errors[:, ball], color=colours[ball], lw=1.5, label=f"ball {ball + 1}")
-    ax.axhline(config.SIGMA, color="#f77f00", ls=":", label=f"camera noise sigma = {config.SIGMA} m")
+    raw_error = config.SIGMA * np.sqrt(np.pi / 2)
+    ax.axhline(raw_error, color="#f77f00", ls=":", label=f"average error of a raw camera reading = {raw_error:.2f} m")
     ax.set_xlabel("time (s)")
     ax.set_ylabel("distance estimate to true ball (m)")
     ax.set_title(f"Estimation error (mean after 2 s: {errors[times >= 2].mean():.2f} m)")
@@ -152,3 +153,6 @@ def make_plots(film, observations, result, estimates, config, folder="outputs"):
     fig.suptitle("Particle cloud (grey) at four moments")
     fig.tight_layout()
     fig.savefig(os.path.join(folder, "5_particle_snapshots.png"), dpi=120)
+    # numbers for the results table
+    in_blackout = (times >= config.BLACKOUT_START) & (times < config.BLACKOUT_START + config.BLACKOUT_DURATION)
+    return errors[times >= 2].mean(), errors[in_blackout].mean()
