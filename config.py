@@ -1,4 +1,3 @@
-
 """
 config.py 
 Configurations for the particel filter simulation.

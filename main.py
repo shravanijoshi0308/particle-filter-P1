@@ -12,7 +12,7 @@
 
 import numpy as np
 
-import config as config
+import config
 from src.simulation import make_ball, simulate
 from src.sensor import make_observations
 from src.particle_filter import run_filter
@@ -55,7 +55,10 @@ def main():
     estimates = np.array(estimates)
   
     # 6. result graphs (saved in the folder outputs, shown together with the animation)
-    make_plots(film, observations, result, estimates, config)
+    mean_error, blackout_error = make_plots(film, observations, result, estimates, config)
+    print(f"balls: {config.NUM_BALLS}, particles: {config.N_PARTICLES}, seed: {config.SEED}, "
+          f"blackout start: {config.BLACKOUT_START} s")
+    print(f"mean error after 2 s: {mean_error:.2f} m, error during blackout: {blackout_error:.2f} m")
 
     # 7. show the animation
     show_animation(film, observations, result, estimates, config)
