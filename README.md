@@ -69,7 +69,6 @@ the camera is off.
 All parameters (number of balls, camera noise, blackout start and length,
 number of particles, ...) are in **`config.py`**. Change a value there and
 run `python main.py` again.
-Set FILTER_EVERY = 1 to see the particles at every simulation frame
 Set `SIMILAR_LAUNCH = True` to launch all balls almost the same way.
 
 ## How the filter works
@@ -86,6 +85,8 @@ Set `SIMILAR_LAUNCH = True` to launch all balls almost the same way.
 during the blackout. All runs use seed 42 and 2000 particles unless stated.
 For comparison, a raw camera reading is on average 3.76 m away from the true
 ball (σ·√(π/2) with σ = 3 m).
+
+These results were measured with FILTER_EVERY = 5. With the default 1, the numbers are almost the same (3.31 m instead of 3.27 m).
 
 | Setting | Mean error after 2 s | Error during blackout |
 |---|---|---|
